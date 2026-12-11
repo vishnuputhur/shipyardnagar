@@ -411,10 +411,8 @@
             if (cachedDue) document.getElementById('monthlyDue').innerHTML = cachedDue;
             
             const adminBtn = document.getElementById('adminBtn');
-            if (cachedRole === 'admin' && adminBtn) {
-                adminBtn.style.display = 'flex';
-            } else if (adminBtn) {
-                adminBtn.style.display = 'none';
+            if (adminBtn) {
+                adminBtn.style.display = (cachedRole === 'admin') ? 'flex' : 'none';
             }
             
             const savedTheme = localStorage.getItem('theme') || 'light';
@@ -460,47 +458,100 @@
             const monthlyDue = document.getElementById('monthlyDue');
             const adminBtn = document.getElementById('adminBtn');
 
+            let currentUser = null;
+            let lastRefreshTime = 0;
+            let swRegistration = null;
+
             const formatYearMonth = (year, monthIndex) => {
                 return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
             };
 
+            // Net undenkil eppozhum direct Firebase SERVER-il ninnu fresh data edukkuka
+            async function getFresh(ref) {
+                try {
+                    return await ref.get({ source: 'server' });
+                } catch (err) {
+                    return await ref.get();
+                }
+            }
+
+            // Ella balance-um dues-um ore samayam live aayi update cheyyunna function
+            async function refreshAllLiveData(force = false) {
+                if (!currentUser) return;
+
+                const nowTime = Date.now();
+                if (!force && (nowTime - lastRefreshTime < 3000)) return;
+                lastRefreshTime = nowTime;
+
+                try {
+                    const userDoc = await getFresh(db.collection('users').doc(currentUser.uid));
+                    if (userDoc.exists) {
+                        const data = userDoc.data();
+                        const name = data.memberName || "Guest";
+
+                        userNameEl.textContent = name;
+                        userNameEl.classList.remove('loading-message');
+
+                        localStorage.setItem('cached_userName', name);
+                        localStorage.setItem('cached_userRole', data.role || 'member');
+
+                        if (adminBtn) {
+                            adminBtn.style.display = (data.role === "admin") ? 'flex' : 'none';
+                        }
+
+                        await Promise.all([
+                            calculateBalancesAndWealth(),
+                            calculateDueStatus(currentUser.uid, data)
+                        ]);
+                    }
+                } catch (error) {
+                    console.error("Live refresh error:", error);
+                }
+            }
+
             auth.onAuthStateChanged((user) => {
                 if (user) {
-                    db.collection('users').doc(user.uid).get()
-                        .then((doc) => {
-                            if (doc.exists) {
-                                const data = doc.data();
-                                const name = data.memberName || "Guest";
-                                
-                                userNameEl.textContent = name;
-                                userNameEl.classList.remove('loading-message');
-                                
-                                localStorage.setItem('cached_userName', name);
-                                localStorage.setItem('cached_userRole', data.role || 'member');
-
-                                if (adminBtn) {
-                                    adminBtn.style.display = (data.role === "admin") ? 'flex' : 'none';
-                                }
-
-                                calculateBalancesAndWealth();
-                                calculateDueStatus(user.uid, data);
-                            }
-                        })
-                        .catch((error) => console.error("Error fetching user:", error));
+                    currentUser = user;
+                    refreshAllLiveData(true);
                 } else {
                     window.location.href = 'login.html';
                 }
             });
 
+            // App background-il ninnu veendum open aakkumbol automatic live update
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    refreshAllLiveData(false);
+                    if (swRegistration) swRegistration.update();
+                }
+            });
+
+            // Back button adichu Home page-il ethumbolum (bfcache) live update
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    refreshAllLiveData(true);
+                }
+            });
+
+            // Mobile-il internet thirichu varumbol automatic live update
+            window.addEventListener('online', () => {
+                refreshAllLiveData(true);
+            });
+
             async function calculateBalancesAndWealth() {
                 try {
+                    const [transactionsSnapshot, fdSnapshot] = await Promise.all([
+                        getFresh(db.collection('transactions')),
+                        getFresh(db.collection('fd'))
+                    ]);
+
                     let totalIncome = 0, totalExpense = 0;
-                    const transactionsSnapshot = await db.collection('transactions').get();
                     transactionsSnapshot.forEach(doc => {
                         const t = doc.data();
-                        if (t.type === 'income') totalIncome += t.amount || 0;
-                        if (t.type === 'expense') totalExpense += t.amount || 0;
+                        if (t.type === 'income') totalIncome += Number(t.amount) || 0;
+                        if (t.type === 'expense') totalExpense += Number(t.amount) || 0;
                     });
+
                     const bankBalance = totalIncome - totalExpense;
                     const bankText = `Bank Balance: ₹${bankBalance.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
                     
@@ -508,11 +559,10 @@
                     localStorage.setItem('cached_bankBalance', bankText);
 
                     let activeFdAmount = 0;
-                    const fdSnapshot = await db.collection('fd').get();
                     fdSnapshot.forEach(doc => {
                         const fd = doc.data();
                         if (fd.status !== 'closed') {
-                            activeFdAmount += fd.amount || 0;
+                            activeFdAmount += Number(fd.amount) || 0;
                         }
                     });
 
@@ -530,8 +580,8 @@
             async function calculateDueStatus(userId, userData) {
                 try {
                     const [contributionsSnap, settingsDoc] = await Promise.all([
-                        db.collection('contributions').doc(userId).collection('months').get(),
-                        db.collection('settings').doc('specialPayment').get()
+                        getFresh(db.collection('contributions').doc(userId).collection('months')),
+                        getFresh(db.collection('settings').doc('specialPayment'))
                     ]);
 
                     const paidData = {};
@@ -633,15 +683,25 @@
                     themeToggle.textContent = newTheme === 'light' ? '🌞' : '🌙';
                 });
             }
-        });
 
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then(reg => console.log('Shipyard Nagar PWA Ready!'))
+            // Service Worker Registration + Auto Reload on New Update
+            if ('serviceWorker' in navigator) {
+                let isReloading = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (!isReloading) {
+                        isReloading = true;
+                        window.location.reload();
+                    }
+                });
+
+                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                    .then(reg => {
+                        swRegistration = reg;
+                        reg.update();
+                    })
                     .catch(err => console.log('PWA Error:', err));
-            });
-        }
+            }
+        });
     </script>
 </body>
 </html>
