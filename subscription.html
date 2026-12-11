@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Shipyard Nagar - My Subscription</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-        /* ✅ ORIGINAL CSS - NO CHANGES */
+        /* ഫോണ്ട് സൈസ് ലോക്ക് ചെയ്യുന്നതിനുള്ള പ്രധാന കോഡ് */
+        html {
+            font-size: 16px !important;
+            -webkit-text-size-adjust: none !important;
+            -moz-text-size-adjust: none !important;
+            -ms-text-size-adjust: none !important;
+            text-size-adjust: none !important;
+        }
+
         :root {
             --primary-orange: #FF6B35;
             --orange-light: #FF8C42;
@@ -30,9 +38,10 @@
 
         body {
             font-family: 'Poppins', sans-serif;
+            font-size: 14px !important;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
-            padding-bottom: 0;
+            padding-bottom: 30px;
             position: relative;
             overflow-x: hidden;
             margin: 0;
@@ -58,7 +67,7 @@
             object-fit: cover;
             display: block;
             position: fixed;
-            top: 3mm;
+            top: 10px;
             left: 0;
             z-index: 999;
         }
@@ -76,10 +85,10 @@
         }
 
         .page-title {
-            font-size: 1.5rem;
+            font-size: 18px !important;
             font-weight: 700;
             color: #1e3a8a;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             text-align: center;
         }
 
@@ -87,14 +96,29 @@
             color: #60a5fa;
         }
 
+        .section-heading {
+            font-size: 15px !important;
+            color: #1e3a8a;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        [data-theme="dark"] .section-heading {
+            color: #60a5fa;
+        }
+
         .subs-info {
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            padding: 15px;
+            padding: 12px 14px;
             border-radius: 12px;
-            margin: 10px 0;
-            border-left: 3px solid var(--primary-orange);
+            margin: 8px 0;
+            border-left: 3.5px solid var(--primary-orange);
             font-weight: 500;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-size: 13.5px !important;
+            line-height: 1.35;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
         }
 
         [data-theme="dark"] .subs-info {
@@ -103,22 +127,72 @@
         }
 
         .subs-info i {
-            font-size: 1.2rem;
+            font-size: 16px !important;
             margin-right: 10px;
             color: var(--primary-orange);
+            flex-shrink: 0;
+        }
+
+        /* Special Payment Alert Card */
+        .special-due-card {
+            display: none;
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin: 10px 0;
+            border-left: 4px solid #ea580c;
+            box-shadow: 0 3px 10px rgba(234, 88, 12, 0.15);
+            color: #7c2d12;
+        }
+
+        [data-theme="dark"] .special-due-card {
+            background: linear-gradient(135deg, #431407 0%, #7c2d12 100%);
+            color: #ffedd5;
+        }
+
+        .special-due-title {
+            font-size: 13.5px !important;
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .special-due-detail {
+            font-size: 12.5px !important;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .breakdown-box {
+            display: none;
+            background: rgba(37, 99, 235, 0.08);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-top: 6px;
+            font-size: 12px !important;
+            color: #1e40af;
+            font-weight: 500;
+        }
+
+        [data-theme="dark"] .breakdown-box {
+            background: rgba(96, 165, 250, 0.15);
+            color: #bfdbfe;
         }
 
         .payment-form {
-            margin-top: 20px;
+            margin-top: 18px;
         }
 
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 14px;
         }
 
         .form-label {
             font-weight: 500;
-            margin-bottom: 8px;
+            font-size: 13px !important;
+            margin-bottom: 6px;
             color: #333;
         }
 
@@ -129,8 +203,8 @@
         .form-control {
             border-radius: 10px;
             border: 1px solid #ddd;
-            padding: 10px 15px;
-            font-size: 0.9rem;
+            padding: 10px 14px;
+            font-size: 14px !important;
             transition: all 0.3s ease;
         }
 
@@ -145,6 +219,10 @@
             box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.2);
         }
 
+        .form-text {
+            font-size: 11.5px !important;
+        }
+
         .pay-btn {
             background: var(--gradient);
             border: none;
@@ -152,7 +230,7 @@
             padding: 12px 20px;
             color: white;
             font-weight: 500;
-            font-size: 1rem;
+            font-size: 14px !important;
             box-shadow: var(--shadow);
             transition: all 0.3s ease;
             position: relative;
@@ -182,22 +260,18 @@
         }
 
         .pay-btn .app-name {
-            font-size: 1rem;
+            font-size: 15px !important;
             font-weight: 700;
         }
 
         .pay-btn .pay-text {
-            font-size: 0.8rem;
+            font-size: 12.5px !important;
             font-style: italic;
             opacity: 0.9;
         }
 
-        .gpay-btn, .cred-btn {
-            background: var(--gradient);
-        }
-
         .payment-note {
-            font-size: 0.75rem;
+            font-size: 11.5px !important;
             color: #666;
             text-align: center;
             margin-top: 10px;
@@ -209,7 +283,7 @@
         }
 
         .payment-history {
-            margin-top: 30px;
+            margin-top: 24px;
         }
 
         .table-container {
@@ -229,20 +303,21 @@
         .payment-table th {
             background: var(--gradient);
             color: white;
-            padding: 12px 15px;
+            padding: 10px 10px;
             text-align: left;
             font-weight: 500;
-            font-size: 0.85rem;
+            font-size: 12.5px !important;
         }
 
         .payment-table td {
-            padding: 12px 15px;
+            padding: 10px 10px;
             border-bottom: 1px solid #eee;
-            font-size: 0.8rem;
+            font-size: 12px !important;
         }
 
         [data-theme="dark"] .payment-table td {
             border-bottom: 1px solid #555;
+            color: #fff;
         }
 
         .payment-table tr:last-child td {
@@ -251,12 +326,12 @@
 
         .status-paid {
             color: #28a745;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .status-pending {
             color: #dc3545;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         footer {
@@ -266,7 +341,7 @@
             background: rgba(248, 248, 248, 0.9);
             backdrop-filter: blur(10px);
             color: #666;
-            font-size: 0.7rem;
+            font-size: 11px !important;
             z-index: 1000;
             border-top: 1px solid rgba(255, 107, 53, 0.2);
             display: flex;
@@ -274,6 +349,11 @@
             align-items: center;
             padding: 3px 15px;
             height: 30px;
+        }
+
+        footer p {
+            margin: 0;
+            font-size: 11px !important;
         }
 
         [data-theme="dark"] footer {
@@ -290,12 +370,15 @@
             background: transparent;
             border: 1px solid #ccc;
             border-radius: 20px;
-            padding: 4px 8px;
+            padding: 2px 8px;
             color: #666;
-            font-size: 0.75rem;
+            font-size: 12px !important;
             transition: all 0.3s ease;
             cursor: pointer;
             height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         [data-theme="dark"] .theme-toggle-btn {
@@ -316,16 +399,33 @@
         .no-payment-message {
             display: none;
             text-align: center;
-            padding: 20px;
+            padding: 18px;
             background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
             border-radius: 12px;
             border: 1px solid #c3e6cb;
             margin-top: 15px;
         }
 
+        .no-payment-message h6 {
+            font-size: 14px !important;
+            color: #155724;
+            margin-bottom: 4px;
+        }
+
+        .no-payment-message p {
+            font-size: 12.5px !important;
+            color: #155724;
+            margin: 0;
+        }
+
         [data-theme="dark"] .no-payment-message {
             background: linear-gradient(135deg, #1a331a 0%, #2d4a2d 100%);
             border-color: #4a5568;
+        }
+
+        [data-theme="dark"] .no-payment-message h6,
+        [data-theme="dark"] .no-payment-message p {
+            color: #d4edda;
         }
 
         @media (max-width: 576px) {
@@ -340,8 +440,8 @@
             
             .payment-table th, 
             .payment-table td {
-                padding: 10px 8px;
-                font-size: 0.75rem;
+                padding: 9px 7px;
+                font-size: 11.5px !important;
             }
             
             footer {
@@ -387,14 +487,24 @@
                         <i class="fas fa-calendar-times"></i>
                         <span id="pendingMonths" class="skeleton">Loading months...</span>
                     </div>
+
+                    <!-- Special Payment Due Message Box -->
+                    <div class="special-due-card" id="specialDueCard">
+                        <div class="special-due-title">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>Special Payment Pending</span>
+                        </div>
+                        <p class="special-due-detail" id="specialDueText"></p>
+                    </div>
                     
                     <div class="payment-form">
-                        <h5 class="mb-3" style="color: #1e3a8a; font-weight: 600;">Pay Monthly Subscription</h5>
+                        <h5 class="section-heading" id="paymentFormHeading">Pay Monthly Subscription</h5>
                         
                         <form id="paymentForm">
                             <div class="form-group">
-                                <label for="amount" class="form-label">Amount (₹)</label>
+                                <label for="amount" class="form-label">Total Payable Amount (₹)</label>
                                 <input type="number" class="form-control" id="amount" value="0" min="10" step="10">
+                                <div class="breakdown-box" id="amountBreakdown"></div>
                                 <small class="form-text text-muted">You can edit the amount if needed</small>
                             </div>
                             
@@ -413,15 +523,15 @@
                             </div>
 
                             <div id="noPaymentMessage" class="no-payment-message">
-                                <i class="fas fa-check-circle" style="color: #28a745; font-size: 2rem; margin-bottom: 10px;"></i>
-                                <h6 style="color: #155724; margin-bottom: 5px;">No Payment Due</h6>
-                                <p style="color: #155724; margin: 0; font-size: 0.85rem;">All your subscriptions are up to date!</p>
+                                <i class="fas fa-check-circle" style="color: #28a745; font-size: 28px; margin-bottom: 8px;"></i>
+                                <h6>No Payment Due</h6>
+                                <p>All your subscriptions are up to date!</p>
                             </div>
                         </form>
                     </div>
                     
                     <div class="payment-history">
-                        <h5 class="mb-3" style="color: #1e3a8a; font-weight: 600;">Recent Transactions (Last 3 Months)</h5>
+                        <h5 class="section-heading">Recent Transactions (Last 3 Months)</h5>
                         
                         <div class="table-container">
                             <table class="payment-table">
@@ -477,13 +587,20 @@
             let currentUserId = '';
             let currentMemberNumber = '';
             let monthlyDueAmount = 0;
+            let specialDueAmount = 0;
+            let specialNarration = '';
             let pendingMonths = [];
+
+            // Safe local YYYY-MM formatter (avoids UTC timezone shift & 31st-of-month bug)
+            const formatYearMonth = (year, monthIndex) => {
+                return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+            };
 
             // Theme Logic
             const themeToggle = document.getElementById('themeToggle');
             const savedTheme = localStorage.getItem('theme') || 'light';
             document.documentElement.setAttribute('data-theme', savedTheme);
-            if(themeToggle) {
+            if (themeToggle) {
                 themeToggle.textContent = savedTheme === 'light' ? '🌞' : '🌙';
                 themeToggle.addEventListener('click', () => {
                     const newTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
@@ -504,8 +621,22 @@
 
             async function loadAllData(uid) {
                 try {
-                    await loadUserData(uid);
-                    await loadContributions(uid);
+                    const [userDoc, settingsDoc, contributionsSnap] = await Promise.all([
+                        db.collection('users').doc(uid).get(),
+                        db.collection('settings').doc('specialPayment').get(),
+                        db.collection('contributions').doc(uid).collection('months').get()
+                    ]);
+
+                    const userData = userDoc.exists ? userDoc.data() : {};
+                    currentMemberNumber = userData.memberNumber || 'Unknown';
+
+                    // Process Special Payment status
+                    processSpecialPayment(userData, settingsDoc.exists ? settingsDoc.data() : null);
+
+                    // Process Monthly Contributions
+                    processContributions(contributionsSnap);
+
+                    // Update combined payable amount & UI
                     updateTotalAmount();
                     togglePaymentButtons();
                 } catch (error) {
@@ -513,45 +644,54 @@
                 }
             }
 
-            async function loadUserData(uid) {
-                try {
-                    const userDoc = await db.collection('users').doc(uid).get();
-                    if (userDoc.exists) {
-                        const userData = userDoc.data();
-                        currentMemberNumber = userData.memberNumber || 'Unknown';
-                    }
-                } catch (error) {
-                    console.error('Error loading user data:', error);
-                }
-            }
+            function processSpecialPayment(userData, settingsData) {
+                const specialCard = document.getElementById('specialDueCard');
+                const specialText = document.getElementById('specialDueText');
+                const formHeading = document.getElementById('paymentFormHeading');
 
-            async function loadContributions(uid) {
-                try {
-                    const contributionsSnap = await db.collection('contributions').doc(uid).collection('months').get();
-                    processContributions(contributionsSnap);
-                } catch (error) {
-                    console.error('Error loading contributions:', error);
+                specialDueAmount = 0;
+                specialNarration = '';
+
+                if (settingsData) {
+                    const defaultAmt = Number(settingsData.defaultAmount || 0);
+                    const isActive = settingsData.isActive !== undefined ? Boolean(settingsData.isActive) : (defaultAmt > 0);
+                    const memberPaid = Boolean(userData.speakerPaid);
+                    const memberAmt = (userData.speakerAmount !== undefined && userData.speakerAmount !== null)
+                        ? Number(userData.speakerAmount)
+                        : defaultAmt;
+
+                    if (isActive && !memberPaid && memberAmt > 0) {
+                        specialDueAmount = memberAmt;
+                        specialNarration = (settingsData.narration && settingsData.narration.trim() !== '')
+                            ? settingsData.narration.trim()
+                            : 'Special Payment';
+
+                        specialText.innerHTML = `<strong>${specialNarration}</strong> — Due Amount: <strong>₹${specialDueAmount}</strong>`;
+                        specialCard.style.display = 'block';
+                        formHeading.textContent = 'Pay Subscription & Special Payment';
+                        return;
+                    }
                 }
+
+                specialCard.style.display = 'none';
+                formHeading.textContent = 'Pay Monthly Subscription';
             }
 
             function processContributions(snapshot) {
                 const paidData = {};
                 snapshot.forEach(doc => { paidData[doc.id] = doc.data(); });
 
-                const currentDate = new Date();
-                
-                // 🚀 SPEED OPTIMIZATION: അവസാനത്തെ 3 മാസങ്ങൾ മാത്രം ജനറേറ്റ് ചെയ്യുന്നു
-                const generateLastThreeMonths = () => {
-                    const months = [];
-                    for (let i = 0; i < 3; i++) {
-                        const d = new Date();
-                        d.setMonth(d.getMonth() - i);
-                        months.push(d.toISOString().slice(0, 7));
-                    }
-                    return months;
-                };
+                const now = new Date();
+                const currentYear = now.getFullYear();
+                const currentMonthIdx = now.getMonth();
 
-                const activeMonths = generateLastThreeMonths();
+                // Last 3 months safely generated
+                const activeMonths = [];
+                for (let i = 0; i < 3; i++) {
+                    const d = new Date(currentYear, currentMonthIdx - i, 1);
+                    activeMonths.push(formatYearMonth(d.getFullYear(), d.getMonth()));
+                }
+
                 pendingMonths = [];
                 const contributionTable = document.getElementById('contributionTable');
                 contributionTable.innerHTML = '';
@@ -559,10 +699,9 @@
                 const getMonthName = (mStr) => {
                     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                     const parts = mStr.split('-');
-                    return months[parseInt(parts[1]) - 1] + ' ' + parts[0];
+                    return months[parseInt(parts[1], 10) - 1] + ' ' + parts[0];
                 };
 
-                // അവസാനത്തെ 3 മാസത്തെ വിവരങ്ങൾ മാത്രം ടേബിളിൽ ഡിസ്‌പ്ലേ ചെയ്യുന്നു
                 activeMonths.forEach(month => {
                     const data = paidData[month] || { paid: false, amount: 0, date: '' };
                     contributionTable.innerHTML += `
@@ -576,19 +715,21 @@
                     if (!data.paid) pendingMonths.push(month);
                 });
 
-                // ബാക്കിയുള്ള ആകെ ഡ്യൂ കണക്കാക്കാൻ എല്ലാ മാസങ്ങളും ബാക്ക്ഗ്രൗണ്ടിൽ ഒത്തുനോക്കുന്നു
-                const startMonth = '2025-10';
-                const currentMonthStr = currentDate.toISOString().slice(0, 7);
+                // Calculate total pending monthly dues from 2025-10 to current month
+                let checkYear = 2025;
+                let checkMonth = 9; // October (0-indexed)
                 let totalPendingCount = 0;
-                
-                let checkDate = new Date(startMonth + '-01');
-                const endDate = new Date(currentMonthStr + '-01');
-                while (checkDate <= endDate) {
-                    const mStr = checkDate.toISOString().slice(0, 7);
+
+                while (checkYear < currentYear || (checkYear === currentYear && checkMonth <= currentMonthIdx)) {
+                    const mStr = formatYearMonth(checkYear, checkMonth);
                     if (!paidData[mStr] || !paidData[mStr].paid) {
                         totalPendingCount++;
                     }
-                    checkDate.setMonth(checkDate.getMonth() + 1);
+                    checkMonth++;
+                    if (checkMonth > 11) {
+                        checkMonth = 0;
+                        checkYear++;
+                    }
                 }
 
                 monthlyDueAmount = totalPendingCount * 200;
@@ -597,7 +738,7 @@
                 
                 if (dueInfo) {
                     dueInfo.classList.remove('skeleton');
-                    dueInfo.textContent = `Due Amount: ₹${monthlyDueAmount}`;
+                    dueInfo.textContent = `Monthly Due Amount: ₹${monthlyDueAmount}`;
                 }
                 
                 if (pendingInfo) {
@@ -610,15 +751,30 @@
 
             function updateTotalAmount() {
                 const amountInput = document.getElementById('amount');
+                const breakdownBox = document.getElementById('amountBreakdown');
+                const totalDue = monthlyDueAmount + specialDueAmount;
+
                 if (amountInput) {
-                    amountInput.value = monthlyDueAmount;
+                    amountInput.value = totalDue;
+                }
+
+                if (breakdownBox) {
+                    if (specialDueAmount > 0 && monthlyDueAmount > 0) {
+                        breakdownBox.innerHTML = `Monthly Due: ₹${monthlyDueAmount} + ${specialNarration}: ₹${specialDueAmount} = <strong>Total: ₹${totalDue}</strong>`;
+                        breakdownBox.style.display = 'block';
+                    } else if (specialDueAmount > 0 && monthlyDueAmount === 0) {
+                        breakdownBox.innerHTML = `${specialNarration}: <strong>₹${specialDueAmount}</strong>`;
+                        breakdownBox.style.display = 'block';
+                    } else {
+                        breakdownBox.style.display = 'none';
+                    }
                 }
             }
 
             function togglePaymentButtons() {
                 const amountInput = document.getElementById('amount');
                 if (!amountInput) return;
-                const amount = parseFloat(amountInput.value);
+                const amount = parseFloat(amountInput.value) || 0;
                 const btns = document.getElementById('paymentButtons');
                 const msg = document.getElementById('noPaymentMessage');
                 
@@ -637,16 +793,14 @@
             }
 
             const handlePayment = (url) => {
-                const amount = document.getElementById('amount').value;
+                const amount = parseFloat(document.getElementById('amount').value) || 0;
                 if (amount < 10) return alert('Please enter minimum ₹10!');
 
                 let finalUrl = url;
                 const isWebView = /wv|WebView/i.test(navigator.userAgent);
                 
-                if (!isWebView) {
-                    if (finalUrl.startsWith('openchrome://')) {
-                        finalUrl = finalUrl.replace('openchrome://', 'https://');
-                    }
+                if (!isWebView && finalUrl.startsWith('openchrome://')) {
+                    finalUrl = finalUrl.replace('openchrome://', 'https://');
                 }
                 window.location.href = finalUrl;
             };
@@ -661,7 +815,9 @@
                 const upiId = 'BHARATPE2S0Q0N1O7M09731@unitype';
                 const upiURI = `upi://pay?pa=${upiId}&pn=VISHNU%20T&am=${amt}&cu=INR&tn=Pay%20To%20VISHNU%20T`;
                 
-                navigator.clipboard.writeText(upiId).catch(err => console.error('Copy failed:', err));
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(upiId).catch(err => console.error('Copy failed:', err));
+                }
                 handlePayment(upiURI);
             });
         });
