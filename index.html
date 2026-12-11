@@ -6,7 +6,7 @@
     <title>Shipyard Nagar - Home</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#667eea">
-    <link class="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -140,6 +140,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
         }
 
         .info-card.wealth-highlight {
@@ -165,7 +166,7 @@
         .due-status-good { color: #22c55e; font-weight: 600; }
         .due-status-pending { color: #ef4444; font-weight: 600; }
 
-        /* Button Grid - Fixed px instead of mm */
+        /* Button Grid */
         .button-grid {
             display: grid;
             grid-template-columns: repeat(2, 135px);
@@ -275,7 +276,6 @@
             border-color: var(--primary-orange);
         }
 
-        /* Subtle Keyframe Animations */
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(15px); }
             to { opacity: 1; transform: translateY(0); }
@@ -336,11 +336,11 @@
                             <i class="fas fa-chevron-right text-muted small"></i>
                         </div>
                         
-                        <!-- 3. Monthly Due -->
+                        <!-- 3. Monthly & Special Due -->
                         <div class="info-card" id="dueInfo" title="Click to view subscription">
                             <div>
                                 <i class="fas fa-calendar-alt me-2 text-info"></i>
-                                <span id="monthlyDue">Your Monthly Due: Checking...</span>
+                                <span id="monthlyDue">Your Payment Status: Checking...</span>
                             </div>
                             <i class="fas fa-chevron-right text-muted small"></i>
                         </div>
@@ -401,26 +401,26 @@
             const cachedDue = localStorage.getItem('cached_monthlyDue');
             const cachedRole = localStorage.getItem('cached_userRole');
 
-            if(cachedName) {
+            if (cachedName) {
                 const el = document.getElementById('user-name');
                 el.textContent = cachedName;
                 el.classList.remove('loading-message');
             }
-            if(cachedBank) document.getElementById('totalWealth').textContent = cachedBank;
-            if(cachedWealth) document.getElementById('actualTotalWealth').textContent = cachedWealth;
-            if(cachedDue) document.getElementById('monthlyDue').innerHTML = cachedDue;
+            if (cachedBank) document.getElementById('totalWealth').textContent = cachedBank;
+            if (cachedWealth) document.getElementById('actualTotalWealth').textContent = cachedWealth;
+            if (cachedDue) document.getElementById('monthlyDue').innerHTML = cachedDue;
             
             const adminBtn = document.getElementById('adminBtn');
-            if(cachedRole === 'admin' && adminBtn) {
+            if (cachedRole === 'admin' && adminBtn) {
                 adminBtn.style.display = 'flex';
-            } else if(adminBtn) {
+            } else if (adminBtn) {
                 adminBtn.style.display = 'none';
             }
             
             const savedTheme = localStorage.getItem('theme') || 'light';
             document.documentElement.setAttribute('data-theme', savedTheme);
             const themeBtn = document.getElementById('themeToggle');
-            if(themeBtn) themeBtn.textContent = savedTheme === 'light' ? '🌞' : '🌙';
+            if (themeBtn) themeBtn.textContent = savedTheme === 'light' ? '🌞' : '🌙';
 
             document.getElementById('wealthInfo').addEventListener('click', () => {
                 window.location.href = 'wealth-user.html';
@@ -460,6 +460,10 @@
             const monthlyDue = document.getElementById('monthlyDue');
             const adminBtn = document.getElementById('adminBtn');
 
+            const formatYearMonth = (year, monthIndex) => {
+                return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+            };
+
             auth.onAuthStateChanged((user) => {
                 if (user) {
                     db.collection('users').doc(user.uid).get()
@@ -474,14 +478,12 @@
                                 localStorage.setItem('cached_userName', name);
                                 localStorage.setItem('cached_userRole', data.role || 'member');
 
-                                if (data.role === "admin") {
-                                    if (adminBtn) adminBtn.style.display = 'flex';
-                                } else {
-                                    if (adminBtn) adminBtn.style.display = 'none';
+                                if (adminBtn) {
+                                    adminBtn.style.display = (data.role === "admin") ? 'flex' : 'none';
                                 }
 
                                 calculateBalancesAndWealth();
-                                calculateMonthlyDue(user.uid);
+                                calculateDueStatus(user.uid, data);
                             }
                         })
                         .catch((error) => console.error("Error fetching user:", error));
@@ -505,7 +507,6 @@
                     totalWealth.textContent = bankText;
                     localStorage.setItem('cached_bankBalance', bankText);
 
-                    // Fetch active FDs to compute Total Wealth
                     let activeFdAmount = 0;
                     const fdSnapshot = await db.collection('fd').get();
                     fdSnapshot.forEach(doc => {
@@ -526,42 +527,69 @@
                 }
             }
 
-            async function calculateMonthlyDue(userId) {
+            async function calculateDueStatus(userId, userData) {
                 try {
-                    const currentDate = new Date();
-                    const currentMonth = currentDate.toISOString().slice(0, 7); 
-                    const startMonth = '2025-10';
-                    
-                    const generateMonths = (start, end) => {
-                        const months = [];
-                        let current = new Date(start + '-01');
-                        const endDate = new Date(end + '-01');
-                        while (current <= endDate) {
-                            months.push(current.toISOString().slice(0, 7));
-                            current.setMonth(current.getMonth() + 1);
-                        }
-                        return months;
-                    };
+                    const [contributionsSnap, settingsDoc] = await Promise.all([
+                        db.collection('contributions').doc(userId).collection('months').get(),
+                        db.collection('settings').doc('specialPayment').get()
+                    ]);
 
-                    const allMonths = generateMonths(startMonth, currentMonth);
-                    const contributionsSnap = await db.collection('contributions').doc(userId).collection('months').get();
                     const paidData = {};
                     contributionsSnap.forEach(doc => { paidData[doc.id] = doc.data(); });
 
+                    const now = new Date();
+                    const currentYear = now.getFullYear();
+                    const currentMonthIdx = now.getMonth();
+
+                    let checkYear = 2025;
+                    let checkMonth = 9; // October (0-indexed)
                     let unpaidMonths = 0;
-                    allMonths.forEach(month => {
-                        const data = paidData[month] || { paid: false };
-                        if (!data.paid) unpaidMonths++;
-                    });
+
+                    while (checkYear < currentYear || (checkYear === currentYear && checkMonth <= currentMonthIdx)) {
+                        const mStr = formatYearMonth(checkYear, checkMonth);
+                        if (!paidData[mStr] || !paidData[mStr].paid) {
+                            unpaidMonths++;
+                        }
+                        checkMonth++;
+                        if (checkMonth > 11) {
+                            checkMonth = 0;
+                            checkYear++;
+                        }
+                    }
+
+                    // Check Special Payment Status
+                    let isSpecialPending = false;
+                    let specialNarration = 'Special Payment';
+
+                    if (settingsDoc.exists) {
+                        const settingsData = settingsDoc.data();
+                        const defaultAmt = Number(settingsData.defaultAmount || 0);
+                        const isActive = settingsData.isActive !== undefined ? Boolean(settingsData.isActive) : (defaultAmt > 0);
+                        const memberPaid = Boolean(userData.speakerPaid);
+                        const memberAmt = (userData.speakerAmount !== undefined && userData.speakerAmount !== null)
+                            ? Number(userData.speakerAmount)
+                            : defaultAmt;
+
+                        if (isActive && !memberPaid && memberAmt > 0) {
+                            isSpecialPending = true;
+                            if (settingsData.narration && settingsData.narration.trim() !== '') {
+                                specialNarration = settingsData.narration.trim();
+                            }
+                        }
+                    }
 
                     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-                    const currentMonthName = monthNames[new Date().getMonth()];
+                    const currentMonthName = monthNames[currentMonthIdx];
 
                     let htmlContent = '';
-                    if (unpaidMonths === 0) {
+                    if (unpaidMonths === 0 && !isSpecialPending) {
                         htmlContent = `<span class="due-status-good">Good, you have no Due</span>`;
-                    } else {
+                    } else if (unpaidMonths === 0 && isSpecialPending) {
+                        htmlContent = `<span class="due-status-pending">${specialNarration} Payment Pending</span>`;
+                    } else if (unpaidMonths > 0 && !isSpecialPending) {
                         htmlContent = `<span class="due-status-pending">${currentMonthName} Due Pending</span>`;
+                    } else {
+                        htmlContent = `<span class="due-status-pending">${currentMonthName} & ${specialNarration} Pending</span>`;
                     }
 
                     monthlyDue.innerHTML = htmlContent;
@@ -599,8 +627,7 @@
             if (themeToggle) {
                 themeToggle.addEventListener('click', () => {
                     const html = document.documentElement;
-                    const currentTheme = html.getAttribute('data-theme');
-                    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                    const newTheme = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
                     html.setAttribute('data-theme', newTheme);
                     localStorage.setItem('theme', newTheme);
                     themeToggle.textContent = newTheme === 'light' ? '🌞' : '🌙';
