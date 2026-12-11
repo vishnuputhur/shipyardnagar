@@ -5,8 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Shipyard Nagar - My Subscription</title>
     
+    <!-- Fast Connection Preconnects -->
+    <link rel="preconnect" href="https://firestore.googleapis.com">
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -531,7 +536,7 @@
                     </div>
                     
                     <div class="payment-history">
-                        <h5 class="section-heading">Recent Transactions (Last 3 Months)</h5>
+                        <h5 class="section-heading">Recent Transactions (Last 5 Months)</h5>
                         
                         <div class="table-container">
                             <table class="payment-table">
@@ -544,6 +549,8 @@
                                     </tr>
                                 </thead>
                                 <tbody id="contributionTable">
+                                    <tr><td colspan="4" class="skeleton">Loading history...</td></tr>
+                                    <tr><td colspan="4" class="skeleton">Loading history...</td></tr>
                                     <tr><td colspan="4" class="skeleton">Loading history...</td></tr>
                                     <tr><td colspan="4" class="skeleton">Loading history...</td></tr>
                                     <tr><td colspan="4" class="skeleton">Loading history...</td></tr>
@@ -568,7 +575,124 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
 
     <script>
-        window.addEventListener('load', () => {
+        // 🚀 SPEED FIX: DOMContentLoaded fires immediately after defer scripts (doesn't wait for images/fonts)
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Instant Theme Apply
+            const themeToggle = document.getElementById('themeToggle');
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            if (themeToggle) {
+                themeToggle.textContent = savedTheme === 'light' ? '🌞' : '🌙';
+                themeToggle.addEventListener('click', () => {
+                    const newTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    themeToggle.textContent = newTheme === 'light' ? '🌞' : '🌙';
+                });
+            }
+
+            const dueInfo = document.getElementById('dueInfo');
+            const pendingInfo = document.getElementById('pendingMonths');
+            const specialCard = document.getElementById('specialDueCard');
+            const specialText = document.getElementById('specialDueText');
+            const formHeading = document.getElementById('paymentFormHeading');
+            const amountInput = document.getElementById('amount');
+            const breakdownBox = document.getElementById('amountBreakdown');
+            const contributionTable = document.getElementById('contributionTable');
+
+            function togglePaymentButtons() {
+                if (!amountInput) return;
+                const amount = parseFloat(amountInput.value) || 0;
+                const btns = document.getElementById('paymentButtons');
+                const msg = document.getElementById('noPaymentMessage');
+                
+                if (amount > 0) {
+                    if (btns) btns.style.display = 'block';
+                    if (msg) msg.style.display = 'none';
+                } else {
+                    if (btns) btns.style.display = 'none';
+                    if (msg) msg.style.display = 'block';
+                }
+            }
+
+            if (amountInput) {
+                amountInput.addEventListener('input', togglePaymentButtons);
+            }
+
+            // 2. Instant Render from LocalStorage Cache (0ms display while live data fetches)
+            try {
+                const cachedRaw = localStorage.getItem('cached_subscription_v1');
+                if (cachedRaw) {
+                    const c = JSON.parse(cachedRaw);
+                    if (dueInfo && c.dueText) {
+                        dueInfo.classList.remove('skeleton');
+                        dueInfo.textContent = c.dueText;
+                    }
+                    if (pendingInfo && c.pendingText) {
+                        pendingInfo.classList.remove('skeleton');
+                        pendingInfo.textContent = c.pendingText;
+                    }
+                    if (c.specialActive) {
+                        specialText.innerHTML = c.specialHtml;
+                        specialCard.style.display = 'block';
+                    } else {
+                        specialCard.style.display = 'none';
+                    }
+                    if (formHeading && c.formHeading) formHeading.textContent = c.formHeading;
+                    if (amountInput && c.totalDue !== undefined) amountInput.value = c.totalDue;
+                    if (breakdownBox) {
+                        if (c.breakdownVisible) {
+                            breakdownBox.innerHTML = c.breakdownHtml;
+                            breakdownBox.style.display = 'block';
+                        } else {
+                            breakdownBox.style.display = 'none';
+                        }
+                    }
+                    if (contributionTable && c.tableHtml) {
+                        contributionTable.innerHTML = c.tableHtml;
+                    }
+                    togglePaymentButtons();
+                }
+            } catch (e) {
+                console.warn('Cache parse skipped:', e);
+            }
+
+            // 3. Payment Button Handlers
+            const handlePayment = (url) => {
+                const amount = parseFloat(amountInput.value) || 0;
+                if (amount < 10) return alert('Please enter minimum ₹10!');
+
+                let finalUrl = url;
+                const isWebView = /wv|WebView/i.test(navigator.userAgent);
+                
+                if (!isWebView && finalUrl.startsWith('openchrome://')) {
+                    finalUrl = finalUrl.replace('openchrome://', 'https://');
+                }
+                window.location.href = finalUrl;
+            };
+
+            document.getElementById('gpayButton').addEventListener('click', () => {
+                const amt = amountInput.value;
+                handlePayment(`openchrome://vishnuputhur.github.io/shipyardnagar/qrpay.html?amount=${amt}`);
+            });
+
+            document.getElementById('credButton').addEventListener('click', () => {
+                const amt = amountInput.value;
+                const upiId = 'BHARATPE2S0Q0N1O7M09731@unitype';
+                const upiURI = `upi://pay?pa=${upiId}&pn=VISHNU%20T&am=${amt}&cu=INR&tn=Pay%20To%20VISHNU%20T`;
+                
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(upiId).catch(err => console.error('Copy failed:', err));
+                }
+                handlePayment(upiURI);
+            });
+
+            // 4. Firebase Live Fetch
+            if (typeof firebase === 'undefined') {
+                console.warn("Firebase not loaded");
+                return;
+            }
+
             const firebaseConfig = {
                 apiKey: "AIzaSyBWswawf9tpxNwVU0BaJ6FCwCvgcjUQXlA",
                 authDomain: "shipyard-nagar.firebaseapp.com",
@@ -585,37 +709,29 @@
             const db = firebase.firestore();
 
             let currentUserId = '';
-            let currentMemberNumber = '';
             let monthlyDueAmount = 0;
             let specialDueAmount = 0;
             let specialNarration = '';
             let pendingMonths = [];
 
-            // Safe local YYYY-MM formatter (avoids UTC timezone shift & 31st-of-month bug)
             const formatYearMonth = (year, monthIndex) => {
                 return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
             };
 
-            // Theme Logic
-            const themeToggle = document.getElementById('themeToggle');
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            document.documentElement.setAttribute('data-theme', savedTheme);
-            if (themeToggle) {
-                themeToggle.textContent = savedTheme === 'light' ? '🌞' : '🌙';
-                themeToggle.addEventListener('click', () => {
-                    const newTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-                    document.documentElement.setAttribute('data-theme', newTheme);
-                    localStorage.setItem('theme', newTheme);
-                    themeToggle.textContent = newTheme === 'light' ? '🌞' : '🌙';
-                });
-            }
-
             auth.onAuthStateChanged(async (user) => {
                 if (!user) {
+                    localStorage.removeItem('cached_subscription_v1');
                     window.location.href = 'login.html';
                 } else {
                     currentUserId = user.uid;
                     await loadAllData(user.uid);
+                }
+            });
+
+            // Auto refresh when returning from GPay/CRED
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && currentUserId) {
+                    loadAllData(currentUserId);
                 }
             });
 
@@ -628,27 +744,32 @@
                     ]);
 
                     const userData = userDoc.exists ? userDoc.data() : {};
-                    currentMemberNumber = userData.memberNumber || 'Unknown';
+                    const settingsData = settingsDoc.exists ? settingsDoc.data() : null;
 
-                    // Process Special Payment status
-                    processSpecialPayment(userData, settingsDoc.exists ? settingsDoc.data() : null);
-
-                    // Process Monthly Contributions
-                    processContributions(contributionsSnap);
-
-                    // Update combined payable amount & UI
-                    updateTotalAmount();
+                    const specialInfo = processSpecialPayment(userData, settingsData);
+                    const contribInfo = processContributions(contributionsSnap);
+                    const totalInfo = updateTotalAmount();
                     togglePaymentButtons();
+
+                    // Save fresh state to cache for instant next open
+                    localStorage.setItem('cached_subscription_v1', JSON.stringify({
+                        uid,
+                        dueText: contribInfo.dueText,
+                        pendingText: contribInfo.pendingText,
+                        tableHtml: contribInfo.tableHtml,
+                        specialActive: specialInfo.active,
+                        specialHtml: specialInfo.html,
+                        formHeading: specialInfo.heading,
+                        totalDue: totalInfo.totalDue,
+                        breakdownVisible: totalInfo.breakdownVisible,
+                        breakdownHtml: totalInfo.breakdownHtml
+                    }));
                 } catch (error) {
                     console.error('Error loading data:', error);
                 }
             }
 
             function processSpecialPayment(userData, settingsData) {
-                const specialCard = document.getElementById('specialDueCard');
-                const specialText = document.getElementById('specialDueText');
-                const formHeading = document.getElementById('paymentFormHeading');
-
                 specialDueAmount = 0;
                 specialNarration = '';
 
@@ -666,15 +787,19 @@
                             ? settingsData.narration.trim()
                             : 'Special Payment';
 
-                        specialText.innerHTML = `<strong>${specialNarration}</strong> — Due Amount: <strong>₹${specialDueAmount}</strong>`;
+                        const html = `<strong>${specialNarration}</strong> — Due Amount: <strong>₹${specialDueAmount}</strong>`;
+                        const heading = 'Pay Subscription & Special Payment';
+                        specialText.innerHTML = html;
                         specialCard.style.display = 'block';
-                        formHeading.textContent = 'Pay Subscription & Special Payment';
-                        return;
+                        formHeading.textContent = heading;
+                        return { active: true, html, heading };
                     }
                 }
 
+                const heading = 'Pay Monthly Subscription';
                 specialCard.style.display = 'none';
-                formHeading.textContent = 'Pay Monthly Subscription';
+                formHeading.textContent = heading;
+                return { active: false, html: '', heading };
             }
 
             function processContributions(snapshot) {
@@ -685,26 +810,24 @@
                 const currentYear = now.getFullYear();
                 const currentMonthIdx = now.getMonth();
 
-                // Last 3 months safely generated
+                // Last 5 months safely generated
                 const activeMonths = [];
-                for (let i = 0; i < 3; i++) {
+                for (let i = 0; i < 5; i++) {
                     const d = new Date(currentYear, currentMonthIdx - i, 1);
                     activeMonths.push(formatYearMonth(d.getFullYear(), d.getMonth()));
                 }
 
                 pendingMonths = [];
-                const contributionTable = document.getElementById('contributionTable');
-                contributionTable.innerHTML = '';
-
                 const getMonthName = (mStr) => {
                     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                     const parts = mStr.split('-');
                     return months[parseInt(parts[1], 10) - 1] + ' ' + parts[0];
                 };
 
+                let rowsHtml = '';
                 activeMonths.forEach(month => {
                     const data = paidData[month] || { paid: false, amount: 0, date: '' };
-                    contributionTable.innerHTML += `
+                    rowsHtml += `
                         <tr>
                             <td>${getMonthName(month)}</td>
                             <td class="${data.paid ? 'status-paid' : 'status-pending'}">${data.paid ? 'Paid' : 'Pending'}</td>
@@ -714,6 +837,7 @@
                     `;
                     if (!data.paid) pendingMonths.push(month);
                 });
+                contributionTable.innerHTML = rowsHtml;
 
                 // Calculate total pending monthly dues from 2025-10 to current month
                 let checkYear = 2025;
@@ -733,93 +857,50 @@
                 }
 
                 monthlyDueAmount = totalPendingCount * 200;
-                const dueInfo = document.getElementById('dueInfo');
-                const pendingInfo = document.getElementById('pendingMonths');
+                const dueText = `Monthly Due Amount: ₹${monthlyDueAmount}`;
+                const pendingText = pendingMonths.length > 0 
+                    ? `Pending (Recent): ${pendingMonths.map(m => getMonthName(m)).join(', ')}` 
+                    : 'Recent months paid';
                 
                 if (dueInfo) {
                     dueInfo.classList.remove('skeleton');
-                    dueInfo.textContent = `Monthly Due Amount: ₹${monthlyDueAmount}`;
+                    dueInfo.textContent = dueText;
                 }
-                
                 if (pendingInfo) {
                     pendingInfo.classList.remove('skeleton');
-                    pendingInfo.textContent = pendingMonths.length > 0 
-                        ? `Pending (Recent): ${pendingMonths.map(m => getMonthName(m)).join(', ')}` 
-                        : 'Recent months paid';
+                    pendingInfo.textContent = pendingText;
                 }
+
+                return { dueText, pendingText, tableHtml: rowsHtml };
             }
 
             function updateTotalAmount() {
-                const amountInput = document.getElementById('amount');
-                const breakdownBox = document.getElementById('amountBreakdown');
                 const totalDue = monthlyDueAmount + specialDueAmount;
-
                 if (amountInput) {
                     amountInput.value = totalDue;
                 }
 
+                let breakdownVisible = false;
+                let breakdownHtml = '';
+
                 if (breakdownBox) {
                     if (specialDueAmount > 0 && monthlyDueAmount > 0) {
-                        breakdownBox.innerHTML = `Monthly Due: ₹${monthlyDueAmount} + ${specialNarration}: ₹${specialDueAmount} = <strong>Total: ₹${totalDue}</strong>`;
+                        breakdownHtml = `Monthly Due: ₹${monthlyDueAmount} + ${specialNarration}: ₹${specialDueAmount} = <strong>Total: ₹${totalDue}</strong>`;
+                        breakdownBox.innerHTML = breakdownHtml;
                         breakdownBox.style.display = 'block';
+                        breakdownVisible = true;
                     } else if (specialDueAmount > 0 && monthlyDueAmount === 0) {
-                        breakdownBox.innerHTML = `${specialNarration}: <strong>₹${specialDueAmount}</strong>`;
+                        breakdownHtml = `${specialNarration}: <strong>₹${specialDueAmount}</strong>`;
+                        breakdownBox.innerHTML = breakdownHtml;
                         breakdownBox.style.display = 'block';
+                        breakdownVisible = true;
                     } else {
                         breakdownBox.style.display = 'none';
                     }
                 }
+
+                return { totalDue, breakdownVisible, breakdownHtml };
             }
-
-            function togglePaymentButtons() {
-                const amountInput = document.getElementById('amount');
-                if (!amountInput) return;
-                const amount = parseFloat(amountInput.value) || 0;
-                const btns = document.getElementById('paymentButtons');
-                const msg = document.getElementById('noPaymentMessage');
-                
-                if (amount > 0) {
-                    if (btns) btns.style.display = 'block';
-                    if (msg) msg.style.display = 'none';
-                } else {
-                    if (btns) btns.style.display = 'none';
-                    if (msg) msg.style.display = 'block';
-                }
-            }
-
-            const amountInput = document.getElementById('amount');
-            if (amountInput) {
-                amountInput.addEventListener('input', togglePaymentButtons);
-            }
-
-            const handlePayment = (url) => {
-                const amount = parseFloat(document.getElementById('amount').value) || 0;
-                if (amount < 10) return alert('Please enter minimum ₹10!');
-
-                let finalUrl = url;
-                const isWebView = /wv|WebView/i.test(navigator.userAgent);
-                
-                if (!isWebView && finalUrl.startsWith('openchrome://')) {
-                    finalUrl = finalUrl.replace('openchrome://', 'https://');
-                }
-                window.location.href = finalUrl;
-            };
-
-            document.getElementById('gpayButton').addEventListener('click', () => {
-                const amt = document.getElementById('amount').value;
-                handlePayment(`openchrome://vishnuputhur.github.io/shipyardnagar/qrpay.html?amount=${amt}`);
-            });
-
-            document.getElementById('credButton').addEventListener('click', () => {
-                const amt = document.getElementById('amount').value;
-                const upiId = 'BHARATPE2S0Q0N1O7M09731@unitype';
-                const upiURI = `upi://pay?pa=${upiId}&pn=VISHNU%20T&am=${amt}&cu=INR&tn=Pay%20To%20VISHNU%20T`;
-                
-                if (navigator.clipboard) {
-                    navigator.clipboard.writeText(upiId).catch(err => console.error('Copy failed:', err));
-                }
-                handlePayment(upiURI);
-            });
         });
     </script>
 </body>
